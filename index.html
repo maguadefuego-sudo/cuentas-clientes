@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuentas de clientes</title>
+<meta name="claude:search" content="Aplicación web para llevar cuentas por cobrar con cuatro secciones: Dashboard (total vendido, abonado y saldo pendiente), Ventas (cliente, producto, costo y estado de cuenta), Abonos (historial de pagos con fecha y forma de pago) e Instrucciones. Parecida a una libreta de fiados o a un control de cobranza.">
+<style>
+:root{--bg:#eef2f5;--sf:#fff;--ink:#16212c;--mute:#5b6b7a;--line:#d8e0e7;--ac:#17607d;--onac:#fff;--ok:#1b7f4b;--okbg:#e1f3e9;--debt:#b3261e;--debtbg:#fbe6e4;--amb:#8a5a00;--ambbg:#fff0cf;--track:#e3e9ee;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--sf:#17222d;--ink:#e8eef3;--mute:#93a4b3;--line:#2a3a48;--ac:#5fb3d3;--onac:#0b1620;--ok:#5cc48a;--okbg:#153024;--debt:#ff8a80;--debtbg:#3a1e1d;--amb:#f0c36a;--ambbg:#3a2d10;--track:#263644;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--sf:#17222d;--ink:#e8eef3;--mute:#93a4b3;--line:#2a3a48;--ac:#5fb3d3;--onac:#0b1620;--ok:#5cc48a;--okbg:#153024;--debt:#ff8a80;--debtbg:#3a1e1d;--amb:#f0c36a;--ambbg:#3a2d10;--track:#263644;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:26px;margin:0 0 12px;letter-spacing:-.01em}
+h2{font-size:17px;margin:20px 0 8px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+nav a{padding:9px 16px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
+nav a.on{color:var(--ac);border-bottom-color:var(--ac)}
+.stats{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.st{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.st span{display:block;color:var(--mute);font-size:13px}
+.st b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.st.big{border-left:5px solid var(--debt)}.st.big b{font-size:32px;color:var(--debt)}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+.form{display:grid;gap:10px;align-items:end}
+.fv{grid-template-columns:.8fr 1.2fr 1.2fr .8fr auto}
+.fa{grid-template-columns:2fr .8fr .8fr 1fr 1.2fr auto}
+label{font-size:13px;color:var(--mute);display:block}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:38px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:8px 14px;min-height:34px;background:var(--ac);color:var(--onac);font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:500;padding:6px 10px}
+.msg{min-height:20px;margin:8px 0 0;font-size:13px;color:var(--debt)}
+.tools{display:flex;gap:10px;margin-bottom:10px}.tools input{flex:1}.tools select{width:auto}
+.wrap{overflow-x:auto;background:var(--sf);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.n{text-align:right}
+.debe{color:var(--debt);font-weight:700}
+.bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.bd.ok{background:var(--okbg);color:var(--ok)}.bd.debt{background:var(--debtbg);color:var(--debt)}.bd.amb{background:var(--ambbg);color:var(--amb)}
+.act{display:flex;gap:6px;justify-content:flex-end}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+.prog{height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin:6px 0 4px}.prog b{display:block;height:100%;background:var(--ok)}
+.help li{margin-bottom:7px}.help p{margin:0 0 6px}
+#note{color:var(--mute);font-size:13px;margin-top:10px}
+@media (max-width:760px){.stats{grid-template-columns:1fr 1fr}.st.big{grid-column:1/-1}.fv,.fa{grid-template-columns:1fr 1fr}.form button{grid-column:1/-1}.fa>div:first-child{grid-column:1/-1}}
+</style></head><body><main>
+<h1>Cuentas de clientes</h1>
+<nav><a id="n-dashboard" href="#dashboard">Dashboard</a><a id="n-ventas" href="#ventas">Ventas</a><a id="n-abonos" href="#abonos">Abonos</a><a id="n-instrucciones" href="#instrucciones">Instrucciones</a></nav>
+
+<section id="t-dashboard">
+<div class="stats">
+<div class="st big"><span>Saldo pendiente</span><b id="s-por">$0.00</b></div>
+<div class="st"><span>Total abonado</span><b id="s-cob">$0.00</b></div>
+<div class="st"><span>Total vendido</span><b id="s-tot">$0.00</b></div>
+<div class="st"><span>Clientes con deuda</span><b id="s-n">0</b></div>
+</div>
+<div class="panel"><span id="s-pct">0% cobrado</span><div class="prog"><b id="s-bar" style="width:0%"></b></div></div>
+<h2>Clientes que más deben</h2>
+<div class="wrap"><table style="min-width:420px"><thead><tr><th>Cliente</th><th class="n">Saldo pendiente</th></tr></thead><tbody id="tb-top"></tbody></table></div>
+</section>
+
+<section id="t-ventas" hidden>
+<div class="panel"><div class="form fv">
+<div><label for="vf">Fecha</label><input id="vf" type="date"></div>
+<div><label for="vc">Cliente</label><input id="vc" autocomplete="off"></div>
+<div><label for="vp">Producto</label><input id="vp" autocomplete="off"></div>
+<div><label for="vk">Costo</label><input id="vk" type="number" min="0" step="any" inputmode="decimal"></div>
+<button id="vgo">Agregar venta</button></div><div class="msg" id="vm" role="status"></div></div>
+<div class="tools"><input id="q" type="search" placeholder="Buscar cliente o producto"><select id="fe"><option value="all">Todos los estados</option><option value="debt">Con deuda</option><option value="paid">Pagados</option></select></div>
+<div class="wrap"><table><thead><tr><th>ID</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th class="n">Costo</th><th class="n">Abonado</th><th class="n">Saldo</th><th>Estado de cuenta</th><th></th></tr></thead><tbody id="tb-v"></tbody></table></div>
+</section>
+
+<section id="t-abonos" hidden>
+<div class="panel"><div class="form fa">
+<div><label for="as">Venta</label><select id="as"></select></div>
+<div><label for="af">Fecha</label><input id="af" type="date"></div>
+<div><label for="am">Monto</label><input id="am" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="ap">Forma de pago</label><select id="ap"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Depósito</option><option>Cheque</option><option>Otro</option></select></div>
+<div><label for="an">Notas</label><input id="an" autocomplete="off"></div>
+<button id="ago">Registrar abono</button></div><div class="msg" id="amsg" role="status"></div></div>
+<h2>Historial de abonos</h2>
+<div class="wrap"><table><thead><tr><th>Fecha</th><th>Venta</th><th>Cliente</th><th>Producto</th><th class="n">Monto</th><th>Forma de pago</th><th>Notas</th><th></th></tr></thead><tbody id="tb-a"></tbody></table></div>
+</section>
+
+<section id="t-instrucciones" hidden class="panel help">
+<h2 style="margin-top:0">Cómo usar esta página</h2>
+<p><b>Dashboard:</b> muestra el total vendido, el total abonado y el saldo pendiente, y los clientes que más deben. No se escribe nada ahí.</p>
+<p><b>Ventas:</b> una fila por venta, con cliente, producto, costo y estado de cuenta.</p>
+<p><b>Abonos:</b> el historial de cada pago, con fecha, monto y forma de pago.</p>
+<h2>Paso a paso</h2>
+<ol>
+<li>En Ventas, llena fecha, cliente, producto y costo, y pulsa Agregar venta. El ID (V001, V002…) se asigna solo.</li>
+<li>Cuando un cliente pague, entra a Abonos, elige la venta, escribe el monto y la forma de pago, y pulsa Registrar abono. También puedes pulsar Abonar en la fila de la venta.</li>
+<li>El abonado, el saldo y el estado se calculan solos: Sin abonos, Abonado parcial o Pagado.</li>
+</ol>
+<h2>Cuidados</h2>
+<ul>
+<li>Un abono no puede ser mayor que el saldo de la venta.</li>
+<li>Al eliminar una venta también se eliminan sus abonos. Para corregir un abono equivocado, elimínalo y regístralo de nuevo.</li>
+<li>Los montos están en pesos ($). Los datos se guardan en la propia página y se ven en cualquier dispositivo desde donde abras el enlace.</li>
+</ul>
+</section>
+<div id="note"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const r2=n=>Math.round(n*100)/100;
+const vid=v=>'V'+String(v.num).padStart(3,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const LS='cuentas-clientes-v2',TABS=['dashboard','ventas','abonos','instrucciones'];
+let D={ventas:[],abonos:[]},C=null,ready={ventas:false,abonos:false},payFor=null;
+const abonado=v=>r2(D.abonos.filter(a=>a.ventaId===v.id).reduce((s,a)=>s+a.monto,0));
+const saldo=v=>Math.max(r2(v.costo-abonado(v)),0);
+const estado=v=>saldo(v)<=0?['Pagado','ok']:abonado(v)>0?['Abonado parcial','amb']:['Sin abonos','debt'];
+const note=t=>{$('#note').textContent=t};
+const loading=()=>!(ready.ventas&&ready.abonos);
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}}
+async function save(k,o){
+  if(C){try{await C[k].doc(o.id).set(o)}catch(e){note('No se pudo guardar: '+(e.message||e.code))}}
+  else{const i=D[k].findIndex(x=>x.id===o.id);if(i<0)D[k].push(o);else D[k][i]=o;lsSave();render()}
+}
+async function del(k,id){
+  if(C){try{await C[k].doc(id).delete()}catch(e){note('No se pudo eliminar: '+(e.message||e.code))}}
+  else{D[k]=D[k].filter(x=>x.id!==id);lsSave();render()}
+}
+function fillSel(){
+  const s=$('#as'),cur=payFor||s.value;
+  const o=D.ventas.filter(v=>saldo(v)>0).sort((a,b)=>a.num-b.num);
+  s.innerHTML='<option value="">Elige una venta…</option>'+o.map(v=>`<option value="${v.id}">${esc(vid(v)+' · '+v.cliente+' · '+v.producto)} (debe ${fmt(saldo(v))})</option>`).join('');
+  if(cur&&o.some(v=>v.id===cur))s.value=cur;payFor=null;
+}
+function render(){
+  const V=D.ventas,tot=r2(V.reduce((s,v)=>s+v.costo,0)),cob=r2(V.reduce((s,v)=>s+abonado(v),0)),por=r2(V.reduce((s,v)=>s+saldo(v),0));
+  const by={};V.forEach(v=>{const k=v.cliente.trim().toLowerCase();(by[k]=by[k]||{n:v.cliente.trim(),s:0}).s+=saldo(v)});
+  const top=Object.values(by).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  $('#s-por').textContent=fmt(por);$('#s-cob').textContent=fmt(cob);$('#s-tot').textContent=fmt(tot);$('#s-n').textContent=top.length;
+  const pct=tot>0?Math.round(cob/tot*100):0;$('#s-pct').textContent=pct+'% cobrado';$('#s-bar').style.width=pct+'%';
+  $('#tb-top').innerHTML=top.length?top.slice(0,10).map(x=>`<tr><td>${esc(x.n)}</td><td class="n debe">${fmt(x.s)}</td></tr>`).join(''):`<tr><td colspan="2" class="empty">${loading()?'Cargando…':'Nadie debe nada por ahora.'}</td></tr>`;
+  const q=$('#q').value.trim().toLowerCase(),f=$('#fe').value;
+  const vs=V.filter(v=>(!q||(v.cliente+' '+v.producto).toLowerCase().includes(q))&&(f==='all'||(f==='debt'&&saldo(v)>0)||(f==='paid'&&saldo(v)===0))).sort((a,b)=>b.num-a.num);
+  $('#tb-v').innerHTML=vs.length?vs.map(v=>{const s=saldo(v),e=estado(v);
+    return `<tr><td>${vid(v)}</td><td>${fd(v.fecha)}</td><td><b>${esc(v.cliente)}</b></td><td>${esc(v.producto)}</td><td class="n">${fmt(v.costo)}</td><td class="n">${fmt(abonado(v))}</td><td class="n ${s>0?'debe':''}">${s>0?fmt(s):'-'}</td><td><span class="bd ${e[1]}">${e[0]}</span></td><td><div class="act">${s>0?`<a class="btn" href="#abonos" data-pay="${v.id}">Abonar</a>`:''}<button class="ghost" data-a="delv" data-id="${v.id}">Eliminar</button></div></td></tr>`}).join('')
+    :`<tr><td colspan="9" class="empty">${loading()?'Cargando…':V.length?'Sin resultados.':'Aún no hay ventas. Agrega la primera arriba.'}</td></tr>`;
+  const A=[...D.abonos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.creado-a.creado);
+  $('#tb-a').innerHTML=A.length?A.map(a=>{const v=V.find(x=>x.id===a.ventaId);
+    return `<tr><td>${fd(a.fecha)}</td><td>${v?vid(v):'-'}</td><td>${v?esc(v.cliente):'-'}</td><td>${v?esc(v.producto):'-'}</td><td class="n">${fmt(a.monto)}</td><td>${esc(a.forma||'')}</td><td>${esc(a.notas||'')}</td><td><div class="act"><button class="ghost" data-a="dela" data-id="${a.id}">Eliminar</button></div></td></tr>`}).join('')
+    :`<tr><td colspan="8" class="empty">${loading()?'Cargando…':'Aún no hay abonos registrados.'}</td></tr>`;
+  fillSel();
+}
+function route(){
+  const h=location.hash.slice(1),t=TABS.includes(h)?h:'dashboard';
+  TABS.forEach(x=>{$('#t-'+x).hidden=x!==t;$('#n-'+x).classList.toggle('on',x===t)});
+  if(t==='abonos')fillSel();
+}
+addEventListener('hashchange',route);
+function addVenta(){
+  const fecha=$('#vf').value,cliente=$('#vc').value.trim(),producto=$('#vp').value.trim(),costo=r2(parseFloat($('#vk').value));
+  const m=t=>{$('#vm').textContent=t};
+  if(!cliente||!producto)return m('Escribe el cliente y el producto.');
+  if(!(costo>0))return m('El costo debe ser mayor que 0.');
+  if(!fecha)return m('Elige la fecha.');
+  m('');save('ventas',{id:uid(),num:Math.max(0,...D.ventas.map(v=>v.num))+1,fecha,cliente,producto,costo,creado:Date.now()});
+  ['vc','vp','vk'].forEach(i=>$('#'+i).value='');$('#vc').focus();
+}
+function addAbono(){
+  const m=t=>{$('#amsg').textContent=t};
+  const v=D.ventas.find(x=>x.id===$('#as').value),monto=r2(parseFloat($('#am').value)),fecha=$('#af').value;
+  if(!v)return m('Elige la venta.');
+  if(!(monto>0))return m('Escribe el monto del abono.');
+  if(!fecha)return m('Elige la fecha.');
+  if(monto>saldo(v))return m('El abono supera el saldo pendiente ('+fmt(saldo(v))+').');
+  m('');save('abonos',{id:uid(),ventaId:v.id,fecha,monto,forma:$('#ap').value,notas:$('#an').value.trim(),creado:Date.now()});
+  $('#am').value='';$('#an').value='';
+}
+$('#vgo').onclick=addVenta;$('#ago').onclick=addAbono;
+['vc','vp','vk'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')addVenta()}));
+['am','an'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')addAbono()}));
+$('#q').oninput=render;$('#fe').onchange=render;
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-pay]');if(p){payFor=p.dataset.pay;return}
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  if(b.dataset.arm){
+    if(b.dataset.a==='delv'){D.abonos.filter(a=>a.ventaId===b.dataset.id).forEach(a=>del('abonos',a.id));del('ventas',b.dataset.id)}
+    else del('abonos',b.dataset.id);
+    return;
+  }
+  b.dataset.arm='1';b.textContent='¿Seguro?';
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Eliminar'}},3000);
+});
+$('#vf').value=$('#af').value=today();
+route();render();
+(async()=>{
+  let db=null;try{db=window.claude&&claude.use?await claude.use('db'):null}catch(e){}
+  if(db){
+    C={ventas:db.collection('ventas'),abonos:db.collection('abonos')};
+    const t=setTimeout(()=>note('Tardando en cargar los datos…'),10000);
+    ['ventas','abonos'].forEach(k=>C[k].onSnapshot(s=>{clearTimeout(t);note('');ready[k]=true;D[k]=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));render()},e=>note('No se pudieron leer los datos: '+(e.message||e.code))));
+  }else{
+    try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)D={ventas:s.ventas||[],abonos:s.abonos||[]}}catch(e){}
+    ready={ventas:true,abonos:true};note('Sin base de datos disponible: los datos se guardan solo en este navegador.');render();
+  }
+})();
+</script></body></html>
